@@ -30,8 +30,35 @@ async function live(out) {
     let z = num(m.z), t = m.t;
     // 該秒沒有成交時 z 是 "-"，改用內層 trade 的最近一筆成交價
     if (!(z > 0) && m.trade && num(m.trade.z) > 0) { z = num(m.trade.z); t = m.trade.t || m.t; }
-    if (id && z > 0) out[id] = { price: z, live: true, time: t };
+    if (id && z > 0) out[id] = { price: z, live: true, time: t, date: fmt(m.d) };
   }
+}
+
+
+// ETF 預估淨值與折溢價：證交所基本市況報導網站 all_etf.txt（投信揭露，約 15 秒延遲）
+const NAVCODE = { "00662": "662", "00670L": "670", "00631L": "631", "00675L": "675", "00685L": "685" };
+async function nav(out) {
+  const r = await fetch("https://mis.twse.com.tw/stock/data/all_etf.txt?_=" + Date.now(), { headers: { "User-Agent": UA, Referer: "https://mis.twse.com.tw/stock/etf_nav.jsp?ex=tse" } });
+  const txt = await r.text();
+  if (!r.ok) throw new Error("NAV http " + r.status);
+  let j;
+  try { j = JSON.parse(txt); } catch (e) { throw new Error("NAV non-JSON: " + txt.slice(0, 120)); }
+  const res = {};
+  const walk = (x) => {
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (!x || typeof x !== "object") return;
+    const id = NAVCODE[String(x.a || "").toUpperCase()];
+    if (id && x.e !== undefined) {
+      const price = num(x.e), navv = num(x.f);
+      let prem = num(x.g);
+      if (!isFinite(prem) && price > 0 && navv > 0) prem = Math.round(((price - navv) / navv) * 10000) / 100;
+      if (navv > 0 && isFinite(prem)) res[id] = { price, nav: navv, prem, prevNav: num(x.h), time: x.j, date: fmt(x.i) };
+    }
+    Object.values(x).forEach(walk);
+  };
+  walk(j);
+  if (!Object.keys(res).length) throw new Error("NAV no matching ETF");
+  out.nav = res;
 }
 
 async function closing(out) {
@@ -60,7 +87,9 @@ exports.handler = async (event) => {
   let liveError = null;
   try { await live(out); } catch (e) { liveError = String((e && e.message) || e); }
   if (IDS.some((id) => !out[id])) await closing(out);
-  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
-  if (!Object.keys(out).length) return { statusCode: 502, body: JSON.stringify({ error: "fetch failed" }) };
+  let navError = null;
+  try { await nav(out); } catch (e) { navError = String((e && e.message) || e); }
+  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
+  if (!IDS.some((id) => out[id])) return { statusCode: 502, body: JSON.stringify({ error: "fetch failed" }) };
   return { statusCode: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20" }, body: JSON.stringify(out) };
 };
