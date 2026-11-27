@@ -57,6 +57,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <p class="sub">輸入現價，立即算出距離最高點的跌幅與所在檔位。</p>
 <p class="sub">資料日期：<b id="dt">取得中…</b>（報價日期與時間，自動更新）<br>最高點資料更新日：<b>2026/11/16</b></p>
 <div class="slogan"><div class="tag">CLEC 中心理念</div><div class="q">富有是天賦，快樂是人權。</div><div class="s">長期持有那斯達克 100 指數，有錢就買，打死不賣！</div></div>
+<h2>總覽（跌幅由深到淺）</h2>
+<div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th></tr><tbody id="sm"></tbody></table></div>
 <h2>五檔 ETF 跌幅計算</h2>
 <label class="pk"><input type="checkbox" id="auto" style="width:auto"> 盤中每 30 秒自動更新現價（會覆蓋手動輸入的價格）</label>
 <div id="list"></div>
@@ -144,8 +146,23 @@ function loan(){
 }
 ["ln","sh","tg","i662"].forEach(function(id){document.getElementById(id).addEventListener("input",loan)});
 function lvFetch(){if(window.QP&&Date.now()-window.QT<8000)return window.QP;window.QT=Date.now();window.QP=fetch("/.netlify/functions/quote").then(function(r){if(!r.ok)throw 0;return r.json()});return window.QP}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.live");if(!a)return;e.preventDefault();var id=a.getAttribute("data-id"),s=document.getElementById("lv"+id);s.textContent="取得中…";lvFetch().then(function(q){var nv=q.nav&&q.nav[id],pe=document.getElementById("pm"+id);if(pe&&nv){var g=nv.prem,c=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pe.innerHTML="折溢價 <b style=\"color:"+c+"\">"+(g>0?"溢價 +":g<0?"折價 ":"")+g.toFixed(2)+"%</b>（市價 "+nv.price+"／預估淨值 "+nv.nav+"，"+nv.time+"）"}var x=q[id];if(!x||!(x.price>0))throw 0;var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input"));s.textContent=x.live?"即時價 "+x.time:"最新收盤價 "+(x.date||"")}).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";s.textContent="取得失敗，請手動輸入"})});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.live");if(!a)return;e.preventDefault();var id=a.getAttribute("data-id"),s=document.getElementById("lv"+id);s.textContent="取得中…";lvFetch().then(function(q){if(q.nav){window.NAVQ=q.nav;summary()}var nv=q.nav&&q.nav[id],pe=document.getElementById("pm"+id);if(pe&&nv){var g=nv.prem,c=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pe.innerHTML="折溢價 <b style=\"color:"+c+"\">"+(g>0?"溢價 +":g<0?"折價 ":"")+g.toFixed(2)+"%</b>（市價 "+nv.price+"／預估淨值 "+nv.nav+"，"+nv.time+"）"}var x=q[id];if(!x||!(x.price>0))throw 0;var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input",{bubbles:true}));s.textContent=x.live?"即時價 "+x.time:"最新收盤價 "+(x.date||"")}).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";s.textContent="取得失敗，請手動輸入"})});
 window.addEventListener("load",function(){document.querySelectorAll("a.live").forEach(function(a){a.click()})});
+window.NAVQ={};
+function summary(){
+  var rows=D.map(function(d){var v=parseFloat(document.getElementById("i"+d.id).value),ok=v>0,vv=ok&&d.o&&v>60?v/5:v;return{d:d,ok:ok,vv:vv,dd:ok?(1-vv/d.p)*100:null,nv:window.NAVQ[d.id]}});
+  rows.sort(function(a,b){if(a.ok!==b.ok)return a.ok?-1:1;return(b.dd||0)-(a.dd||0)});
+  var h="";
+  rows.forEach(function(r){
+    var dc="—",pm="—";
+    if(r.ok){var col=r.dd>=40?"var(--bad)":r.dd>=20?"var(--warn)":"var(--ok)";dc='<b style="color:'+col+'">'+(r.dd<0?"+"+f(-r.dd,2):"−"+f(r.dd,2))+"%</b>"}
+    if(r.nv){var g=r.nv.prem,c2=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pm='<span style="color:'+c2+'">'+(g>0?"+":"")+g.toFixed(2)+"%</span>"}
+    h+="<tr><td>"+r.d.n+"</td><td>"+(r.ok?f(r.vv,2):"—")+"</td><td>"+dc+"</td><td>"+pm+"</td></tr>"
+  });
+  document.getElementById("sm").innerHTML=h
+}
+document.addEventListener("input",summary);
+summary();
 setInterval(function(){var c=document.getElementById("auto");if(c&&c.checked){window.QP=null;document.querySelectorAll("a.live").forEach(function(a){a.click()})}},30000);
 </script>
 </body>
