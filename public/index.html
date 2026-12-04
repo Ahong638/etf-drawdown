@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <p class="sub">資料日期：<b id="dt">取得中…</b>（報價日期與時間，自動更新）<br>最高點資料更新日：<b>2026/11/16</b></p>
 <div class="slogan"><div class="tag">CLEC 中心理念</div><div class="q">富有是天賦，快樂是人權。</div><div class="s">長期持有那斯達克 100 指數，有錢就買，打死不賣！</div></div>
 <h2>總覽（跌幅由深到淺）</h2>
-<div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th></tr><tbody id="sm"></tbody></table></div>
+<div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th><th>借券費率</th></tr><tbody id="sm"></tbody></table></div>
 <h2>五檔 ETF 跌幅計算</h2>
 <label class="pk"><input type="checkbox" id="auto" style="width:auto"> 盤中每 30 秒自動更新現價（會覆蓋手動輸入的價格）</label>
 <div id="list"></div>
@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <div class="card wrap">
 <table><tr><th>維持率</th><th>跌破 140% 所需跌幅</th></tr><tbody id="mt"></tbody></table>
 </div>
-<p class="note"><b>免責聲明：</b>本頁僅供參考，不構成投資建議。折溢價取自證交所基本市況報導網站的 ETF 淨值揭露（投信預估淨值，約有 15 秒延遲）；預估淨值的算法由投信決定，海外型 ETF 在國外市場休市時段，可能與市價差距較大，請以投信網站為準。00662 將於 2026/11/17 分割（1 拆 5）後恢復交易，最高點已換算為分割後價格（127.35 ÷ 5 = 25.47）；質押計算的股數與價格，請都用分割後（股數 × 5）或都用分割前。盤中現價取自證交所基本市況報導網站，可能延遲數秒或取得失敗；取不到時改用最新收盤價。請以券商報價為準。數值依你輸入的內容與公式計算，實際維持率、補繳規定與借款條件，請以券商或銀行公告為準。<br><br>公式：觸及 140% 所需跌幅 = 1 − 140 ÷ 維持率（假設借款金額固定，擔保品市值隨 00662 股價等比例變動）。加權指數為大盤指數，與五檔 ETF 並非直接對應，僅作歷史高點跌幅參考。表格數值皆由公式即時計算；原圖 00675L 的 −40% 檔（200.20）疑為筆誤，此處以最高點 367.00 × 60% = 220.20 計算。</p>
+<p class="note"><b>免責聲明：</b>本頁僅供參考，不構成投資建議。借券成交資料取自 FinMind（來源為證交所借券成交明細），代表機構間的借券行情，並非券商的借券報價，費率單位請以證交所公告為準。折溢價取自證交所基本市況報導網站的 ETF 淨值揭露（投信預估淨值，約有 15 秒延遲）；預估淨值的算法由投信決定，海外型 ETF 在國外市場休市時段，可能與市價差距較大，請以投信網站為準。00662 將於 2026/11/17 分割（1 拆 5）後恢復交易，最高點已換算為分割後價格（127.35 ÷ 5 = 25.47）；質押計算的股數與價格，請都用分割後（股數 × 5）或都用分割前。盤中現價取自證交所基本市況報導網站，可能延遲數秒或取得失敗；取不到時改用最新收盤價。請以券商報價為準。數值依你輸入的內容與公式計算，實際維持率、補繳規定與借款條件，請以券商或銀行公告為準。<br><br>公式：觸及 140% 所需跌幅 = 1 − 140 ÷ 維持率（假設借款金額固定，擔保品市值隨 00662 股價等比例變動）。加權指數為大盤指數，與五檔 ETF 並非直接對應，僅作歷史高點跌幅參考。表格數值皆由公式即時計算；原圖 00675L 的 −40% 檔（200.20）疑為筆誤，此處以最高點 367.00 × 60% = 220.20 計算。</p>
 <div class="foot">科技驅動未來 ・ 投資連結世界 ・ 與人類的進步同行</div>
 </main>
 <script>
@@ -101,7 +101,7 @@ var list=document.getElementById("list");
 function f(x,d){return x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
 D.forEach(function(d){
   var c=document.createElement("div");c.className="card";
-  c.innerHTML='<div class="row"><div><div class="nm">'+d.n+'</div><div class="pk" style="color:var(--hi);font-weight:600">最高點 '+f(d.p,2)+(d.o?'（分割前 '+f(d.o,2)+' ÷ 5）':'')+'</div></div><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"></div><div class="pk"><a href="#" class="live" style="color:var(--ac);font-weight:600;text-decoration:none" data-id="'+d.id+'">取得現價</a> <span id="lv'+d.id+'"></span></div><div class="pk" id="pm'+d.id+'"></div><div class="res" id="r'+d.id+'">輸入現價後顯示跌幅。</div><div class="bar"><i id="b'+d.id+'"></i></div>';
+  c.innerHTML='<div class="row"><div><div class="nm">'+d.n+'</div><div class="pk" style="color:var(--hi);font-weight:600">最高點 '+f(d.p,2)+(d.o?'（分割前 '+f(d.o,2)+' ÷ 5）':'')+'</div></div><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"></div><div class="pk"><a href="#" class="live" style="color:var(--ac);font-weight:600;text-decoration:none" data-id="'+d.id+'">取得現價</a> <span id="lv'+d.id+'"></span></div><div class="pk" id="pm'+d.id+'"></div><div class="pk" id="lb'+d.id+'"></div><div class="res" id="r'+d.id+'">輸入現價後顯示跌幅。</div><div class="bar"><i id="b'+d.id+'"></i></div>';
   (d.idx?document.getElementById("list2"):list).appendChild(c);
   document.getElementById("i"+d.id).addEventListener("input",function(e){calc(d,parseFloat(e.target.value))});
 });
@@ -146,18 +146,19 @@ function loan(){
 }
 ["ln","sh","tg","i662"].forEach(function(id){document.getElementById(id).addEventListener("input",loan)});
 function lvFetch(){if(window.QP&&Date.now()-window.QT<8000)return window.QP;window.QT=Date.now();window.QP=fetch("/.netlify/functions/quote").then(function(r){if(!r.ok)throw 0;return r.json()});return window.QP}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.live");if(!a)return;e.preventDefault();var id=a.getAttribute("data-id"),s=document.getElementById("lv"+id);s.textContent="取得中…";lvFetch().then(function(q){if(q.nav){window.NAVQ=q.nav;summary()}var nv=q.nav&&q.nav[id],pe=document.getElementById("pm"+id);if(pe&&nv){var g=nv.prem,c=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pe.innerHTML="折溢價 <b style=\"color:"+c+"\">"+(g>0?"溢價 +":g<0?"折價 ":"")+g.toFixed(2)+"%</b>（市價 "+nv.price+"／預估淨值 "+nv.nav+"，"+nv.time+"）"}var x=q[id];if(!x||!(x.price>0))throw 0;var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input",{bubbles:true}));s.textContent=x.live?"即時價 "+x.time:"最新收盤價 "+(x.date||"")}).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";s.textContent="取得失敗，請手動輸入"})});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.live");if(!a)return;e.preventDefault();var id=a.getAttribute("data-id"),s=document.getElementById("lv"+id);s.textContent="取得中…";lvFetch().then(function(q){if(q.nav){window.NAVQ=q.nav}if(q.lend){window.LENDQ=q.lend}summary();var lb=document.getElementById("lb"+id);if(lb&&id!=="idx")lb.innerHTML=lendText(id);var nv=q.nav&&q.nav[id],pe=document.getElementById("pm"+id);if(pe&&nv){var g=nv.prem,c=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pe.innerHTML="折溢價 <b style=\"color:"+c+"\">"+(g>0?"溢價 +":g<0?"折價 ":"")+g.toFixed(2)+"%</b>（市價 "+nv.price+"／預估淨值 "+nv.nav+"，"+nv.time+"）"}var x=q[id];if(!x||!(x.price>0))throw 0;var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input",{bubbles:true}));s.textContent=x.live?"即時價 "+x.time:"最新收盤價 "+(x.date||"")}).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";s.textContent="取得失敗，請手動輸入"})});
 window.addEventListener("load",function(){document.querySelectorAll("a.live").forEach(function(a){a.click()})});
-window.NAVQ={};
+window.NAVQ={};window.LENDQ=null;
+function lendText(id){var L=window.LENDQ;if(!L||!L[id])return"借券成交：尚未取得";var x=L[id];if(!x.n)return"借券成交：近期無成交（"+(x.span||"近 1 個月")+"）";return"借券成交（"+x.span+"）：加權平均費率 <b>"+x.rate.toFixed(2)+"%</b>（範圍 "+x.min+"–"+x.max+"%，共 "+x.n+" 筆，最近一筆 "+x.last+"）"}
 function summary(){
   var rows=D.map(function(d){var v=parseFloat(document.getElementById("i"+d.id).value),ok=v>0,vv=ok&&d.o&&v>60?v/5:v;return{d:d,ok:ok,vv:vv,dd:ok?(1-vv/d.p)*100:null,nv:window.NAVQ[d.id]}});
   rows.sort(function(a,b){if(a.d.id==="idx")return 1;if(b.d.id==="idx")return-1;if(a.ok!==b.ok)return a.ok?-1:1;return(b.dd||0)-(a.dd||0)});
   var h="";
   rows.forEach(function(r){
-    var dc="—",pm="—";
+    var dc="—",pm="—",lc="—";if(r.d.id!=="idx"&&window.LENDQ&&window.LENDQ[r.d.id]){var L1=window.LENDQ[r.d.id];lc=L1.n?L1.rate.toFixed(2)+"%":"無成交"}
     if(r.ok){var col=r.dd>=40?"var(--bad)":r.dd>=20?"var(--warn)":"var(--ok)";dc='<b style="color:'+col+'">'+(r.dd<0?"+"+f(-r.dd,2):"−"+f(r.dd,2))+"%</b>"}
     if(r.nv){var g=r.nv.prem,c2=Math.abs(g)>=3?"var(--bad)":Math.abs(g)>=1?"var(--warn)":"var(--mut)";pm='<span style="color:'+c2+'">'+(g>0?"+":"")+g.toFixed(2)+"%</span>"}
-    var st=r.d.id==="idx"?' style="background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700;border-top:2px solid var(--gold)"':"";h+="<tr"+st+"><td>"+r.d.n+"</td><td>"+(r.ok?f(r.vv,2):"—")+"</td><td>"+dc+"</td><td>"+pm+"</td></tr>"
+    var st=r.d.id==="idx"?' style="background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700;border-top:2px solid var(--gold)"':"";h+="<tr"+st+"><td>"+r.d.n+"</td><td>"+(r.ok?f(r.vv,2):"—")+"</td><td>"+dc+"</td><td>"+pm+"</td><td>"+lc+"</td></tr>"
   });
   document.getElementById("sm").innerHTML=h
 }

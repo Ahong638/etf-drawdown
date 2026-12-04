@@ -61,6 +61,37 @@ async function nav(out) {
   out.nav = res;
 }
 
+
+// 借券成交明細（證交所資料，經 FinMind 取得）：近 1 週加權平均費率，沒有就看近 1 個月
+const ETFCODE = { "662": "00662", "670": "00670L", "631": "00631L", "675": "00675L", "685": "00685L" };
+let LEND = { t: 0, v: null };
+const ymd = (d) => d.toISOString().slice(0, 10);
+async function lending(out) {
+  if (LEND.v && Date.now() - LEND.t < 30 * 60 * 1000) { out.lend = LEND.v; return; }
+  const now = Date.now();
+  const start = ymd(new Date(now - 35 * 86400000)), cut7 = ymd(new Date(now - 7 * 86400000)), cut30 = ymd(new Date(now - 30 * 86400000));
+  const token = process.env.FINMIND_TOKEN;
+  const res = {};
+  let firstErr = null;
+  await Promise.all(Object.keys(ETFCODE).map(async (id) => {
+    try {
+      const url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockSecuritiesLending&data_id=" + ETFCODE[id] + "&start_date=" + start + (token ? "&token=" + token : "");
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      const j = await r.json();
+      if (!r.ok || j.status !== 200) throw new Error("FinMind " + (j.status || r.status) + " " + String(j.msg || "").slice(0, 80));
+      const rows = (j.data || []).filter((x) => num(x.fee_rate) >= 0 && num(x.volume) > 0);
+      let use = rows.filter((x) => x.date >= cut7), span = "近 1 週";
+      if (!use.length) { use = rows.filter((x) => x.date >= cut30); span = "近 1 個月"; }
+      if (!use.length) { res[id] = { n: 0, span: "近 1 個月" }; return; }
+      let v = 0, s = 0, mn = Infinity, mx = -Infinity, last = "";
+      use.forEach((x) => { const vol = num(x.volume), fr = num(x.fee_rate); v += vol; s += vol * fr; mn = Math.min(mn, fr); mx = Math.max(mx, fr); if (x.date > last) last = x.date; });
+      res[id] = { n: use.length, rate: Math.round((s / v) * 100) / 100, min: mn, max: mx, last: last.slice(5).replace("-", "/"), span };
+    } catch (e) { if (!firstErr) firstErr = e; }
+  }));
+  if (Object.keys(res).length) { out.lend = res; LEND = { t: Date.now(), v: res }; }
+  else if (firstErr) throw firstErr;
+}
+
 async function closing(out) {
   try {
     const rows = await getOpen("/exchangeReport/STOCK_DAY_ALL");
@@ -87,9 +118,12 @@ exports.handler = async (event) => {
   let liveError = null;
   try { await live(out); } catch (e) { liveError = String((e && e.message) || e); }
   if (IDS.some((id) => !out[id])) await closing(out);
-  let navError = null;
-  try { await nav(out); } catch (e) { navError = String((e && e.message) || e); }
-  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
+  let navError = null, lendError = null;
+  await Promise.all([
+    nav(out).catch((e) => { navError = String((e && e.message) || e); }),
+    lending(out).catch((e) => { lendError = String((e && e.message) || e); })
+  ]);
+  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, lendError, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
   if (!IDS.some((id) => out[id])) return { statusCode: 502, body: JSON.stringify({ error: "fetch failed" }) };
   return { statusCode: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20" }, body: JSON.stringify(out) };
 };
