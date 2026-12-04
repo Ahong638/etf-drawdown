@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <p class="sub">輸入現價，立即算出距離最高點的跌幅與所在檔位。</p>
 <p class="sub">資料日期：<b id="dt">取得中…</b>（報價日期與時間，自動更新）<br>最高點資料更新日：<b>2026/11/16</b></p>
 <div class="slogan"><div class="tag">CLEC 中心理念</div><div class="q">富有是天賦，快樂是人權。</div><div class="s">長期持有那斯達克 100 指數，有錢就買，打死不賣！</div></div>
-<h2>總覽（跌幅由深到淺）</h2>
+<h2>總覽</h2>
 <div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th><th>借券費率</th></tr><tbody id="sm"></tbody></table></div>
 <h2>五檔 ETF 跌幅計算</h2>
 <label class="pk"><input type="checkbox" id="auto" style="width:auto"> 盤中每 30 秒自動更新現價（會覆蓋手動輸入的價格）</label>
@@ -154,7 +154,7 @@ window.NAVQ={};window.LENDQ=null;
 function lendText(id){var L=window.LENDQ;if(!L||!L[id])return"借券成交：尚未取得";var x=L[id];if(!x.n)return"借券成交：近期無成交（"+(x.span||"近 1 個月")+"）";return"借券成交（"+x.span+"）：加權平均費率 <b>"+x.rate.toFixed(2)+"%</b>（範圍 "+x.min+"–"+x.max+"%，共 "+x.n+" 筆，最近一筆 "+x.last+"）"}
 function summary(){
   var rows=D.map(function(d){var v=parseFloat(document.getElementById("i"+d.id).value),ok=v>0,vv=ok&&d.o&&v>60?v/5:v;return{d:d,ok:ok,vv:vv,dd:ok?(1-vv/d.p)*100:null,nv:window.NAVQ[d.id]}});
-  var vb=parseFloat(document.getElementById("i865").value);rows.push({d:{id:"865",n:"00865B 國泰US短期公債"},ok:vb>0,vv:vb,dd:null,nv:window.NAVQ["865"],bond:1});var rk=function(x){return x.d.id==="idx"?2:x.bond?1:0};rows.sort(function(a,b){if(rk(a)!==rk(b))return rk(a)-rk(b);if(a.ok!==b.ok)return a.ok?-1:1;return(b.dd||0)-(a.dd||0)});
+  var vb=parseFloat(document.getElementById("i865").value);rows.push({d:{id:"865",n:"00865B 國泰US短期公債"},ok:vb>0,vv:vb,dd:null,nv:window.NAVQ["865"],bond:1});var rk=function(x){return x.d.id==="idx"?2:x.bond?1:0};rows.sort(function(a,b){return rk(a)-rk(b)});
   var h="";
   rows.forEach(function(r){
     var dc="—",pm="—",lc="—";if(r.d.id!=="idx"&&window.LENDQ&&window.LENDQ[r.d.id]){var L1=window.LENDQ[r.d.id];lc=L1.n?L1.rate.toFixed(2)+"%":"無成交"}
