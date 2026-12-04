@@ -1,6 +1,6 @@
 // Netlify Function: 盤中取「即時價」(證交所基本市況報導網站, 非官方介面)，取不到就改用「最新收盤價」(證交所 OpenAPI)
-const MIS = { "00662": "662", "00670L": "670", "00631L": "631", "00675L": "675", "00685L": "685", "T00": "idx" };
-const EX = ["tse_00662.tw", "tse_00670L.tw", "tse_00631L.tw", "tse_00675L.tw", "tse_00685L.tw", "tse_t00.tw"].join("|");
+const MIS = { "00662": "662", "00670L": "670", "00631L": "631", "00675L": "675", "00685L": "685", "T00": "idx", "00865B": "865" };
+const EX = ["tse_00662.tw", "tse_00670L.tw", "tse_00631L.tw", "tse_00675L.tw", "tse_00685L.tw", "tse_t00.tw", "tse_00865B.tw", "otc_00865B.tw"].join("|");
 const IDS = ["662", "670", "631", "675", "685", "idx"];
 const UA = "Mozilla/5.0";
 const num = (v) => parseFloat(String(v).replace(/,/g, ""));
@@ -36,7 +36,7 @@ async function live(out) {
 
 
 // ETF 預估淨值與折溢價：證交所基本市況報導網站 all_etf.txt（投信揭露，約 15 秒延遲）
-const NAVCODE = { "00662": "662", "00670L": "670", "00631L": "631", "00675L": "675", "00685L": "685" };
+const NAVCODE = { "00662": "662", "00670L": "670", "00631L": "631", "00675L": "675", "00685L": "685", "00865B": "865" };
 async function nav(out) {
   const r = await fetch("https://mis.twse.com.tw/stock/data/all_etf.txt?_=" + Date.now(), { headers: { "User-Agent": UA, Referer: "https://mis.twse.com.tw/stock/etf_nav.jsp?ex=tse" } });
   const txt = await r.text();
@@ -57,13 +57,21 @@ async function nav(out) {
     Object.values(x).forEach(walk);
   };
   walk(j);
+  if (!res["865"]) {
+    // 櫃買掛牌的 ETF 可能在另一個檔案（路徑為推測，失敗就略過）
+    try {
+      const r2 = await fetch("https://mis.twse.com.tw/stock/data/all_etf_otc.txt?_=" + Date.now(), { headers: { "User-Agent": UA, Referer: "https://mis.twse.com.tw/stock/etf_nav.jsp?ex=otc" } });
+      if (r2.ok) walk(JSON.parse(await r2.text()));
+    } catch (e) {}
+  }
+  out._navMissing = Object.values(NAVCODE).filter((id) => !res[id]);
   if (!Object.keys(res).length) throw new Error("NAV no matching ETF");
   out.nav = res;
 }
 
 
 // 借券成交明細（證交所資料，經 FinMind 取得）：近 1 週加權平均費率，沒有就看近 1 個月
-const ETFCODE = { "662": "00662", "670": "00670L", "631": "00631L", "675": "00675L", "685": "00685L" };
+const ETFCODE = { "662": "00662", "670": "00670L", "631": "00631L", "675": "00675L", "685": "00685L", "865": "00865B" };
 let LEND = { t: 0, v: null };
 const ymd = (d) => d.toISOString().slice(0, 10);
 async function lending(out) {
@@ -123,7 +131,8 @@ exports.handler = async (event) => {
     nav(out).catch((e) => { navError = String((e && e.message) || e); }),
     lending(out).catch((e) => { lendError = String((e && e.message) || e); })
   ]);
-  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, lendError, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
+  const navMissing = out._navMissing; delete out._navMissing;
+  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, lendError, navMissing, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
   if (!IDS.some((id) => out[id])) return { statusCode: 502, body: JSON.stringify({ error: "fetch failed" }) };
   return { statusCode: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20" }, body: JSON.stringify(out) };
 };
