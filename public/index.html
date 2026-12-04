@@ -43,6 +43,19 @@ h2{border-left:4px solid var(--gold);padding-left:8px}
 .nt{display:inline-block;background:#f5c542;color:#111;font-weight:800;font-size:13px;padding:2px 10px;border:2px solid #111;border-radius:6px;transform:rotate(-3deg)}
 .bubble{position:absolute;z-index:2;right:12px;top:16px;max-width:46%;background:#fff;color:#111;border:3px solid #111;border-radius:20px;padding:8px 12px;font-weight:800;font-size:16px;line-height:1.35;transform:rotate(3deg);box-shadow:3px 3px 0 #111}
 .bubble::after{content:"";position:absolute;left:14px;bottom:-16px;border:8px solid transparent;border-top:12px solid #111;border-bottom:0}
+.cx .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sm{font-size:12px;color:var(--mut)}
+.cx .nm{font-size:16px}
+.cx .px{text-align:right}
+.cx .big{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.5px;display:block;margin:12px 0 2px}
+.cx .tier{font-size:13px;color:var(--mut);margin-top:4px}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stat{flex:1;border:1px solid var(--bd);border-radius:12px;padding:8px 12px}
+.stat span{display:block;font-size:12px;color:var(--mut)}.stat b{font-size:17px}
+.cx details{margin-top:10px;font-size:13px;color:var(--mut)}.cx summary{cursor:pointer;padding:4px 0}.cx details p{margin:4px 0}
+.rbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.rbar button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--tx);cursor:pointer}
+.sm2{font-size:12px;color:var(--mut)}
 .foot{text-align:center;color:var(--gold);font-size:12px;letter-spacing:.15em;margin:24px 0 80px}
 .bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
@@ -60,11 +73,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <h2>總覽</h2>
 <div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th><th>借券費率</th></tr><tbody id="sm"></tbody></table></div>
 <h2>五檔 ETF 跌幅計算</h2>
-<label class="pk"><input type="checkbox" id="auto" style="width:auto"> 盤中每 30 秒自動更新現價（會覆蓋手動輸入的價格）</label>
+<div class="rbar"><button id="refreshBtn" type="button">更新全部現價</button><label class="sm2"><input type="checkbox" id="auto" style="width:auto"> 每 30 秒自動更新（會覆蓋手動輸入的價格）</label></div>
 <div id="list"></div>
 
 <h2>CLEC的氧氣鋼瓶</h2>
-<div class="card"><div class="row"><div><div class="nm">00865B 國泰US短期公債</div><div class="pk"><a href="#" class="live" style="color:var(--ac);font-weight:600;text-decoration:none" data-id="865">取得現價</a> <span id="lv865"></span></div><div class="pk" id="pm865"></div><div class="pk" id="lb865"></div></div><input id="i865" type="number" inputmode="decimal" placeholder="現價"></div></div>
+<div class="card cx"><div class="top"><div><div class="nm">00865B 國泰US短期公債</div><div class="sm">債券型 ETF</div></div><div class="px"><input id="i865" type="number" inputmode="decimal" placeholder="現價"><div class="sm" id="lv865"></div></div></div><div class="stats"><div class="stat"><span>折溢價</span><b id="pm865">—</b></div><div class="stat"><span>借券費率</span><b id="lb865">—</b></div></div><details><summary>詳細資料</summary><div id="dx865"></div></details></div>
 <h2>加權指數跌幅計算機</h2>
 <div id="list2"></div>
 <div class="card wrap">
@@ -102,20 +115,21 @@ var D=[
 var list=document.getElementById("list");
 function f(x,d){return x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
 D.forEach(function(d){
-  var c=document.createElement("div");c.className="card";
-  c.innerHTML='<div class="row"><div><div class="nm">'+d.n+'</div><div class="pk" style="color:var(--hi);font-weight:600">最高點 '+f(d.p,2)+(d.o?'（分割前 '+f(d.o,2)+' ÷ 5）':'')+'</div></div><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"></div><div class="pk"><a href="#" class="live" style="color:var(--ac);font-weight:600;text-decoration:none" data-id="'+d.id+'">取得現價</a> <span id="lv'+d.id+'"></span></div><div class="pk" id="pm'+d.id+'"></div><div class="pk" id="lb'+d.id+'"></div><div class="res" id="r'+d.id+'">輸入現價後顯示跌幅。</div><div class="bar"><i id="b'+d.id+'"></i></div>';
+  var c=document.createElement("div");c.className="card cx";
+  c.innerHTML='<div class="top"><div><div class="nm">'+d.n+'</div><div class="sm">最高點 '+f(d.p,2)+'</div></div><div class="px"><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"><div class="sm" id="lv'+d.id+'"></div></div></div><div id="r'+d.id+'"><span class="sm">輸入現價後顯示跌幅</span></div><div class="bar"><i id="b'+d.id+'"></i></div><div class="tier" id="t'+d.id+'"></div>'+(d.idx?'':'<div class="stats"><div class="stat"><span>折溢價</span><b id="pm'+d.id+'">—</b></div><div class="stat"><span>借券費率</span><b id="lb'+d.id+'">—</b></div></div><details><summary>詳細資料</summary><div id="dx'+d.id+'"></div></details>');
   (d.idx?document.getElementById("list2"):list).appendChild(c);
   document.getElementById("i"+d.id).addEventListener("input",function(e){calc(d,parseFloat(e.target.value))});
 });
 function calc(d,v){
-  var r=document.getElementById("r"+d.id),b=document.getElementById("b"+d.id);
-  if(!(v>0)){r.textContent="輸入現價後顯示跌幅。";b.style.width="0";return}
-  var adj="";if(d.o&&v>60){v=v/5;adj="（已把分割前價格 ÷ 5 換算）"}var dd=(1-v/d.p)*100;
-  var col="var(--ok)";
-  if(dd<0){r.innerHTML='<span class="big" style="color:var(--bad)">+'+f(-dd,2)+'%</span> 已創新高（高於前高）';b.style.width="0";return}
-  var tier=Math.floor(dd/5)*5, lo=d.p*(1-tier/100), hi=d.p*(1-(tier+5)/100);
-  r.innerHTML='<span class="big" style="color:'+col+'">−'+f(dd,2)+'%</span><br>落在 −'+tier+'% ～ −'+(tier+5)+'% 檔（'+f(hi,2)+' ～ '+f(lo,2)+'）'+adj;
-  b.style.width=Math.min(dd,100)+"%";b.style.background=col;
+  var r=document.getElementById("r"+d.id),b=document.getElementById("b"+d.id),t=document.getElementById("t"+d.id);
+  if(!(v>0)){r.innerHTML='<span class="sm">輸入現價後顯示跌幅</span>';t.textContent="";b.style.width="0";return}
+  var adj="";if(d.o&&v>60){v=v/5;adj="（已把分割前價格 ÷ 5 換算）"}
+  var dd=(1-v/d.p)*100;
+  if(dd<0){r.innerHTML='<span class="big" style="color:var(--bad)">+'+f(-dd,2)+'%</span>';t.textContent="已創新高（高於前高）"+adj;b.style.width="0";return}
+  var tier=Math.floor(dd/5)*5,lo=d.p*(1-tier/100),hi=d.p*(1-(tier+5)/100);
+  r.innerHTML='<span class="big" style="color:var(--ok)">−'+f(dd,2)+'%</span>';
+  t.textContent="落在 −"+tier+"% ～ −"+(tier+5)+"% 檔（"+f(hi,2)+" ～ "+f(lo,2)+"）"+adj;
+  b.style.width=Math.min(dd,100)+"%";b.style.background="var(--ok)";
 }
 var mr=document.getElementById("mr");
 mr.addEventListener("input",function(){
@@ -148,8 +162,31 @@ function loan(){
 }
 ["ln","sh","tg","i662"].forEach(function(id){document.getElementById(id).addEventListener("input",loan)});
 function lvFetch(){if(window.QP&&Date.now()-window.QT<8000)return window.QP;window.QT=Date.now();window.QP=fetch("/.netlify/functions/quote").then(function(r){if(!r.ok)throw 0;return r.json()});return window.QP}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.live");if(!a)return;e.preventDefault();var id=a.getAttribute("data-id"),s=document.getElementById("lv"+id);s.textContent="取得中…";lvFetch().then(function(q){if(q.nav){window.NAVQ=q.nav}if(q.lend){window.LENDQ=q.lend}summary();var lb=document.getElementById("lb"+id);if(lb&&id!=="idx")lb.innerHTML=lendText(id);var nv=q.nav&&q.nav[id],pe=document.getElementById("pm"+id);if(pe&&nv){var g=nv.prem,c=g>0?"var(--bad)":g<0?"var(--ok)":"var(--mut)";pe.innerHTML="折溢價 <b style=\"color:"+c+"\">"+(g>0?"溢價 +":g<0?"折價 ":"")+g.toFixed(2)+"%</b>（市價 "+nv.price+"／預估淨值 "+nv.nav+"，"+nv.time+"）"}var x=q[id];if(!x||!(x.price>0))throw 0;var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input",{bubbles:true}));s.textContent=x.live?"即時價 "+x.time:"最新收盤價 "+(x.date||"")}).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";s.textContent="取得失敗，請手動輸入"})});
-window.addEventListener("load",function(){document.querySelectorAll("a.live").forEach(function(a){a.click()})});
+function setPM(id){var nv=window.NAVQ&&window.NAVQ[id],e=document.getElementById("pm"+id);if(!e)return;if(!nv){e.textContent="—";e.style.color="";return}var g=nv.prem;e.style.color=g>0?"var(--bad)":g<0?"var(--ok)":"var(--mut)";e.textContent=(g>0?"溢價 +":g<0?"折價 −":"")+Math.abs(g).toFixed(2)+"%"}
+function setLB(id){var L=window.LENDQ&&window.LENDQ[id],e=document.getElementById("lb"+id);if(!e)return;e.textContent=L?(L.n?L.rate.toFixed(2)+"%":"無成交"):"—"}
+function setDX(id){var e=document.getElementById("dx"+id);if(!e)return;var h="",nv=window.NAVQ&&window.NAVQ[id],L=window.LENDQ&&window.LENDQ[id],d=D.filter(function(x){return x.id===id})[0];
+  if(nv)h+="<p>市價 "+nv.price+"／預估淨值 "+nv.nav+"（"+nv.time+"）</p>";
+  if(d&&d.o)h+="<p>最高點 "+f(d.p,2)+"＝分割前 "+f(d.o,2)+" ÷ 5</p>";
+  h+="<p>"+(L?(L.n?"借券成交（"+L.span+"）：範圍 "+L.min+"–"+L.max+"%，共 "+L.n+" 筆，最近一筆 "+L.last:"借券成交：近期無成交（"+(L.span||"近 1 個月")+"）"):"借券成交：尚未取得")+"</p>";
+  e.innerHTML=h}
+function lvFill(q,id){
+  var s=document.getElementById("lv"+id),x=q[id];
+  setPM(id);setLB(id);setDX(id);
+  if(!x||!(x.price>0)){if(s)s.textContent="取得失敗，請手動輸入";return}
+  var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");
+  if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}
+  var i=document.getElementById("i"+id);i.value=x.price;i.dispatchEvent(new Event("input",{bubbles:true}));
+  if(s)s.textContent=x.live?"即時 "+x.time:"收盤 "+(x.date||"")
+}
+function refreshAll(force){
+  if(force)window.QP=null;
+  var ids=D.map(function(x){return x.id}).concat(["865"]);
+  ids.forEach(function(id){var s=document.getElementById("lv"+id);if(s)s.textContent="取得中…"});
+  lvFetch().then(function(q){
+    if(q.nav)window.NAVQ=q.nav;if(q.lend)window.LENDQ=q.lend;
+    ids.forEach(function(id){lvFill(q,id)});summary()
+  }).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";ids.forEach(function(id){var s=document.getElementById("lv"+id);if(s)s.textContent="取得失敗，請手動輸入"})})
+}
 window.NAVQ={};window.LENDQ=null;
 function lendText(id){var L=window.LENDQ;if(!L||!L[id])return"借券成交：尚未取得";var x=L[id];if(!x.n)return"借券成交：近期無成交（"+(x.span||"近 1 個月")+"）";return"借券成交（"+x.span+"）：加權平均費率 <b>"+x.rate.toFixed(2)+"%</b>（範圍 "+x.min+"–"+x.max+"%，共 "+x.n+" 筆，最近一筆 "+x.last+"）"}
 function summary(){
@@ -166,7 +203,9 @@ function summary(){
 }
 document.addEventListener("input",summary);
 summary();
-setInterval(function(){var c=document.getElementById("auto");if(c&&c.checked){window.QP=null;document.querySelectorAll("a.live").forEach(function(a){a.click()})}},30000);
+setInterval(function(){var c=document.getElementById("auto");if(c&&c.checked)refreshAll(true)},30000);
+document.getElementById("refreshBtn").addEventListener("click",function(){refreshAll(true)});
+window.addEventListener("load",function(){refreshAll()});
 </script>
 </body>
 </html>
