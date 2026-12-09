@@ -47,12 +47,17 @@ h2{border-left:4px solid var(--gold);padding-left:8px}
 .sm{font-size:12px;color:var(--mut)}
 .cx .nm{font-size:16px}
 .cx .px{text-align:right}
-.cx .big{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-.5px;display:block;margin:12px 0 2px}
+.cx .big{font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-.5px;display:block;margin:2px 0 0}
 .cx .tier{font-size:13px;color:var(--mut);margin-top:4px}
 .stats{display:flex;gap:10px;margin-top:14px}
 .stat{flex:1;border:1px solid var(--bd);border-radius:12px;padding:8px 12px}
 .stat span{display:block;font-size:12px;color:var(--mut)}.stat b{font-size:17px}
 .cx details{margin-top:10px;font-size:13px;color:var(--mut)}.cx summary{cursor:pointer;padding:4px 0}.cx details p{margin:4px 0}
+.cx .a{display:grid;grid-template-columns:1fr auto;column-gap:14px}
+.cx .a .l{min-width:0}.cx .a .r{text-align:right}
+.cx .chg{font-size:13px;font-weight:700}
+.cx .line{font-size:13px;color:var(--mut);margin-top:10px}.cx .line b{color:var(--tx)}
+.cx .tr svg{display:block;width:100%;height:auto;margin-top:6px;color:var(--tx)}
 .rbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
 .rbar button{font:inherit;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--tx);cursor:pointer}
 .sm2{font-size:12px;color:var(--mut)}
@@ -71,13 +76,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <p class="sub">資料日期：<b id="dt">取得中…</b>（報價日期與時間，自動更新）<br>最高點資料更新日：<b>2026/11/16</b></p>
 <div class="slogan"><div class="tag">CLEC 中心理念</div><div class="q">富有是天賦，快樂是人權。</div><div class="s">長期持有那斯達克 100 指數，有錢就買，打死不賣！</div></div>
 <h2>總覽</h2>
-<div class="card wrap"><table><tr><th>標的</th><th>現價</th><th>距最高點</th><th>折溢價</th><th>借券費率</th></tr><tbody id="sm"></tbody></table></div>
+<div class="card wrap"><table><tr><th>標的</th><th>現價／單日漲跌</th><th>距最高點</th><th>折溢價</th><th>借券</th></tr><tbody id="sm"></tbody></table></div>
 <h2>五檔 ETF 跌幅計算</h2>
 <div class="rbar"><button id="refreshBtn" type="button">更新全部現價</button><label class="sm2"><input type="checkbox" id="auto" style="width:auto"> 每 30 秒自動更新（會覆蓋手動輸入的價格）</label></div>
 <div id="list"></div>
 
 <h2>CLEC的氧氣鋼瓶</h2>
-<div class="card cx"><div class="top"><div><div class="nm">00865B 國泰US短期公債</div><div class="sm">債券型 ETF</div></div><div class="px"><input id="i865" type="number" inputmode="decimal" placeholder="現價"><div class="sm" id="lv865"></div></div></div><div class="stats"><div class="stat"><span>折溢價</span><b id="pm865">—</b></div><div class="stat"><span>借券費率</span><b id="lb865">—</b></div></div><details><summary>詳細資料</summary><div id="dx865"></div></details></div>
+<div class="card cx"><div class="a"><div class="l"><div class="nm">00865B 國泰US短期公債</div><div class="sm">債券型 ETF</div></div><div class="r px"><input id="i865" type="number" inputmode="decimal" placeholder="現價"><div class="sm" style="margin-top:4px">單日漲跌</div><div class="chg" id="ch865">—</div><div class="sm" id="lv865"></div></div></div><div class="line">折溢價 <b id="pm865">—</b> ｜ 借券 <b id="lb865">—</b></div><details><summary>詳細資料</summary><div id="dx865"></div></details></div>
 <h2>加權指數跌幅計算機</h2>
 <div id="list2"></div>
 <div class="card wrap">
@@ -99,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 4px;t
 <div class="card wrap">
 <table><tr><th>維持率</th><th>跌破 140% 所需跌幅</th></tr><tbody id="mt"></tbody></table>
 </div>
-<p class="note"><b>免責聲明：</b>本頁僅供參考，不構成投資建議。00865B 為債券型 ETF，其預估淨值在美國休市或未開盤的時段可能不即時，盤中折溢價請以投信網站為準。借券成交資料取自 FinMind（來源為證交所借券成交明細），代表機構間的借券行情，並非券商的借券報價，費率單位請以證交所公告為準。折溢價取自證交所基本市況報導網站的 ETF 淨值揭露（投信預估淨值，約有 15 秒延遲）；預估淨值的算法由投信決定，海外型 ETF 在國外市場休市時段，可能與市價差距較大，請以投信網站為準。00662 將於 2026/11/17 分割（1 拆 5）後恢復交易，最高點已換算為分割後價格（127.35 ÷ 5 = 25.47）；質押計算的股數與價格，請都用分割後（股數 × 5）或都用分割前。盤中現價取自證交所基本市況報導網站，可能延遲數秒或取得失敗；取不到時改用最新收盤價。請以券商報價為準。數值依你輸入的內容與公式計算，實際維持率、補繳規定與借款條件，請以券商或銀行公告為準。<br><br>公式：觸及 140% 所需跌幅 = 1 − 140 ÷ 維持率（假設借款金額固定，擔保品市值隨 00662 股價等比例變動）。加權指數為大盤指數，與五檔 ETF 並非直接對應，僅作歷史高點跌幅參考。表格數值皆由公式即時計算；原圖 00675L 的 −40% 檔（200.20）疑為筆誤，此處以最高點 367.00 × 60% = 220.20 計算。</p>
+<p class="note"><b>免責聲明：</b>本頁僅供參考，不構成投資建議。近 3 個月走勢圖取自 FinMind（來源為證交所收盤價），00662 於 2026/11/17 分割前的價格已除以 5 換算。00865B 為債券型 ETF，其預估淨值在美國休市或未開盤的時段可能不即時，盤中折溢價請以投信網站為準。借券成交資料取自 FinMind（來源為證交所借券成交明細），代表機構間的借券行情，並非券商的借券報價，費率單位請以證交所公告為準。折溢價取自證交所基本市況報導網站的 ETF 淨值揭露（投信預估淨值，約有 15 秒延遲）；預估淨值的算法由投信決定，海外型 ETF 在國外市場休市時段，可能與市價差距較大，請以投信網站為準。00662 將於 2026/11/17 分割（1 拆 5）後恢復交易，最高點已換算為分割後價格（127.35 ÷ 5 = 25.47）；質押計算的股數與價格，請都用分割後（股數 × 5）或都用分割前。盤中現價取自證交所基本市況報導網站，可能延遲數秒或取得失敗；取不到時改用最新收盤價。請以券商報價為準。數值依你輸入的內容與公式計算，實際維持率、補繳規定與借款條件，請以券商或銀行公告為準。<br><br>公式：觸及 140% 所需跌幅 = 1 − 140 ÷ 維持率（假設借款金額固定，擔保品市值隨 00662 股價等比例變動）。加權指數為大盤指數，與五檔 ETF 並非直接對應，僅作歷史高點跌幅參考。表格數值皆由公式即時計算；原圖 00675L 的 −40% 檔（200.20）疑為筆誤，此處以最高點 367.00 × 60% = 220.20 計算。</p>
 <div class="foot">科技驅動未來 ・ 投資連結世界 ・ 與人類的進步同行</div>
 </main>
 <script>
@@ -116,7 +121,7 @@ var list=document.getElementById("list");
 function f(x,d){return x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
 D.forEach(function(d){
   var c=document.createElement("div");c.className="card cx";
-  c.innerHTML='<div class="top"><div><div class="nm">'+d.n+'</div><div class="sm">最高點 '+f(d.p,2)+'</div></div><div class="px"><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"><div class="sm" id="lv'+d.id+'"></div></div></div><div id="r'+d.id+'"><span class="sm">輸入現價後顯示跌幅</span></div><div class="bar"><i id="b'+d.id+'"></i></div><div class="tier" id="t'+d.id+'"></div>'+(d.idx?'':'<div class="stats"><div class="stat"><span>折溢價</span><b id="pm'+d.id+'">—</b></div><div class="stat"><span>借券費率</span><b id="lb'+d.id+'">—</b></div></div><details><summary>詳細資料</summary><div id="dx'+d.id+'"></div></details>');
+  c.innerHTML='<div class="a"><div class="l"><div class="nm">'+d.n+'</div><div class="sm">最高點 '+f(d.p,2)+'</div><div id="r'+d.id+'" style="margin-top:6px"><span class="sm">輸入現價後顯示跌幅</span></div><div class="sm" id="t'+d.id+'" style="margin-top:4px"></div></div><div class="r px"><input id="i'+d.id+'" type="number" inputmode="decimal" placeholder="現價"><div class="sm" style="margin-top:4px">單日漲跌</div><div class="chg" id="ch'+d.id+'">—</div><div class="sm" id="lv'+d.id+'"></div></div></div><div class="bar"><i id="b'+d.id+'"></i></div>'+(d.idx?'':'<div class="line">折溢價 <b id="pm'+d.id+'">—</b> ｜ 借券 <b id="lb'+d.id+'">—</b></div><details><summary>詳細資料</summary><div id="dx'+d.id+'"></div><div class="tr" id="tr'+d.id+'"></div></details>');
   (d.idx?document.getElementById("list2"):list).appendChild(c);
   document.getElementById("i"+d.id).addEventListener("input",function(e){calc(d,parseFloat(e.target.value))});
 });
@@ -162,16 +167,33 @@ function loan(){
 }
 ["ln","sh","tg","i662"].forEach(function(id){document.getElementById(id).addEventListener("input",loan)});
 function lvFetch(){if(window.QP&&Date.now()-window.QT<8000)return window.QP;window.QT=Date.now();window.QP=fetch("/.netlify/functions/quote").then(function(r){if(!r.ok)throw 0;return r.json()});return window.QP}
-function setPM(id){var nv=window.NAVQ&&window.NAVQ[id],e=document.getElementById("pm"+id);if(!e)return;if(!nv){e.textContent="—";e.style.color="";return}var g=nv.prem;e.style.color=g>0?"var(--bad)":g<0?"var(--ok)":"var(--mut)";e.textContent=(g>0?"溢價 +":g<0?"折價 −":"")+Math.abs(g).toFixed(2)+"%"}
+window.NAVQ={};window.LENDQ=null;window.CHGQ={};window.PRVQ={};window.HISTQ=null;
+function sg(v){return v>0?"var(--bad)":v<0?"var(--ok)":"var(--mut)"}
+function setPM(id){var nv=window.NAVQ&&window.NAVQ[id],e=document.getElementById("pm"+id);if(!e)return;if(!nv){e.textContent="—";e.style.color="";return}var g=nv.prem;e.style.color=sg(g);e.textContent=(g>0?"溢價 +":g<0?"折價 −":"")+Math.abs(g).toFixed(2)+"%"}
 function setLB(id){var L=window.LENDQ&&window.LENDQ[id],e=document.getElementById("lb"+id);if(!e)return;e.textContent=L?(L.n?L.rate.toFixed(2)+"%":"無成交"):"—"}
+function setCH(id,x){var e=document.getElementById("ch"+id);if(!e)return;
+  if(!x||!(x.price>0)||!(x.prev>0)){e.textContent="—";e.style.color="var(--mut)";delete window.CHGQ[id];return}
+  var dl=x.price-x.prev,pc=dl/x.prev*100;window.CHGQ[id]={d:dl,p:pc};
+  e.style.color=sg(dl);e.textContent=(dl>0?"▲ ":dl<0?"▼ ":"— ")+f(Math.abs(dl),2)+"（"+(dl>0?"+":dl<0?"−":"")+Math.abs(pc).toFixed(2)+"%）"}
 function setDX(id){var e=document.getElementById("dx"+id);if(!e)return;var h="",nv=window.NAVQ&&window.NAVQ[id],L=window.LENDQ&&window.LENDQ[id],d=D.filter(function(x){return x.id===id})[0];
+  if(window.PRVQ[id]>0)h+="<p>昨收 "+f(window.PRVQ[id],2)+"</p>";
   if(nv)h+="<p>市價 "+nv.price+"／預估淨值 "+nv.nav+"（"+nv.time+"）</p>";
   if(d&&d.o)h+="<p>最高點 "+f(d.p,2)+"＝分割前 "+f(d.o,2)+" ÷ 5</p>";
   h+="<p>"+(L?(L.n?"借券成交（"+L.span+"）：範圍 "+L.min+"–"+L.max+"%，共 "+L.n+" 筆，最近一筆 "+L.last:"借券成交：近期無成交（"+(L.span||"近 1 個月")+"）"):"借券成交：尚未取得")+"</p>";
   e.innerHTML=h}
+function setTR(id,x){var e=document.getElementById("tr"+id),H=window.HISTQ&&window.HISTQ[id],d=D.filter(function(z){return z.id===id})[0];
+  if(!e)return;if(!H||H.length<5||!d){e.innerHTML="";return}
+  var pts=H.map(function(p){return[p[0].replace(/-/g,"/"),p[1]]}),px=x&&x.price>0?x.price:0;
+  if(px&&d.o&&px>60)px=px/5;
+  if(px){var td=x.date||"",last=pts[pts.length-1];if(td&&last[0]===td)last[1]=px;else if(!td||td>last[0])pts.push([td||"現在",px])}
+  var W=400,HH=150,pad=6,pk=d.p,vals=pts.map(function(p){return p[1]}),mn=Math.min.apply(null,vals)*0.99,mx=Math.max(pk,Math.max.apply(null,vals))*1.01,n=pts.length;
+  function X(i){return pad+(W-2*pad)*i/(n-1)}function Y(v){return HH-pad-(HH-2*pad)*(v-mn)/(mx-mn)}
+  var p="";for(var i=0;i<n;i++)p+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(vals[i]).toFixed(1);
+  e.innerHTML='<svg viewBox="0 0 '+W+' '+HH+'" role="img" aria-label="近三個月收盤走勢"><line x1="0" x2="'+W+'" y1="'+Y(pk)+'" y2="'+Y(pk)+'" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3"/><path d="'+p+'" fill="none" stroke="currentColor" stroke-opacity=".8" stroke-width="1.6" stroke-linejoin="round"/><circle cx="'+X(n-1)+'" cy="'+Y(vals[n-1])+'" r="3" fill="currentColor"/></svg><div class="sm">近 3 個月收盤走勢，虛線＝最高點，圓點＝目前價格</div>'}
 function lvFill(q,id){
   var s=document.getElementById("lv"+id),x=q[id];
-  setPM(id);setLB(id);setDX(id);
+  window.PRVQ[id]=x&&x.prev;
+  setPM(id);setLB(id);setCH(id,x);setDX(id);setTR(id,x);
   if(!x||!(x.price>0)){if(s)s.textContent="取得失敗，請手動輸入";return}
   var dd0=document.getElementById("dt"),k0=(x.date||"")+(x.time||"");
   if(dd0&&x.date&&(!window.LK||k0>=window.LK)){window.LK=k0;dd0.textContent=x.date+(x.live?" "+x.time+"（即時）":"（收盤）")}
@@ -183,24 +205,23 @@ function refreshAll(force){
   var ids=D.map(function(x){return x.id}).concat(["865"]);
   ids.forEach(function(id){var s=document.getElementById("lv"+id);if(s)s.textContent="取得中…"});
   lvFetch().then(function(q){
-    if(q.nav)window.NAVQ=q.nav;if(q.lend)window.LENDQ=q.lend;
+    if(q.nav)window.NAVQ=q.nav;if(q.lend)window.LENDQ=q.lend;if(q.hist)window.HISTQ=q.hist;
     ids.forEach(function(id){lvFill(q,id)});summary()
   }).catch(function(){window.QP=null;var d1=document.getElementById("dt");if(d1&&d1.textContent==="取得中…")d1.textContent="尚未取得";ids.forEach(function(id){var s=document.getElementById("lv"+id);if(s)s.textContent="取得失敗，請手動輸入"})})
 }
-window.NAVQ={};window.LENDQ=null;
-function lendText(id){var L=window.LENDQ;if(!L||!L[id])return"借券成交：尚未取得";var x=L[id];if(!x.n)return"借券成交：近期無成交（"+(x.span||"近 1 個月")+"）";return"借券成交（"+x.span+"）：加權平均費率 <b>"+x.rate.toFixed(2)+"%</b>（範圍 "+x.min+"–"+x.max+"%，共 "+x.n+" 筆，最近一筆 "+x.last+"）"}
 function summary(){
-  var rows=D.map(function(d){var v=parseFloat(document.getElementById("i"+d.id).value),ok=v>0,vv=ok&&d.o&&v>60?v/5:v;return{d:d,ok:ok,vv:vv,dd:ok?(1-vv/d.p)*100:null,nv:window.NAVQ[d.id]}});
-  var vb=parseFloat(document.getElementById("i865").value);rows.push({d:{id:"865",n:"00865B 國泰US短期公債"},ok:vb>0,vv:vb,dd:null,nv:window.NAVQ["865"],bond:1});var rk=function(x){return x.d.id==="idx"?2:x.bond?1:0};rows.sort(function(a,b){return rk(a)-rk(b)});
-  var h="";
-  rows.forEach(function(r){
-    var dc="—",pm="—",lc="—";if(r.d.id!=="idx"&&window.LENDQ&&window.LENDQ[r.d.id]){var L1=window.LENDQ[r.d.id];lc=L1.n?L1.rate.toFixed(2)+"%":"無成交"}
-    if(r.ok&&r.dd!==null){var col=r.dd<0?"var(--bad)":"var(--ok)";dc='<b style="color:'+col+'">'+(r.dd<0?"+"+f(-r.dd,2):"−"+f(r.dd,2))+"%</b>"}
-    if(r.nv){var g=r.nv.prem,c2=g>0?"var(--bad)":g<0?"var(--ok)":"var(--mut)";pm='<span style="color:'+c2+'">'+(g>0?"+":"")+g.toFixed(2)+"%</span>"}
-    var st=r.d.id==="idx"?' style="background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700;border-top:2px solid var(--gold)"':"";h+="<tr"+st+"><td>"+r.d.n+"</td><td>"+(r.ok?f(r.vv,2):"—")+"</td><td>"+dc+"</td><td>"+pm+"</td><td>"+lc+"</td></tr>"
-  });
-  document.getElementById("sm").innerHTML=h
-}
+  var ids=D.filter(function(x){return x.id!=="idx"}).map(function(x){return x.id}).concat(["865","idx"]),h="";
+  ids.forEach(function(id){
+    var d=D.filter(function(x){return x.id===id})[0],name=d?d.n:"00865B 國泰US短期公債";
+    var v=parseFloat(document.getElementById("i"+id).value),ok=v>0,vv=ok&&d&&d.o&&v>60?v/5:v;
+    var px="—",dc="—",pm="—",lc="—",cq=window.CHGQ[id],nv=window.NAVQ[id],L=window.LENDQ&&window.LENDQ[id];
+    if(ok){px=f(vv,2);if(cq)px+='<div class="sm" style="color:'+sg(cq.d)+'">'+(cq.d>0?"▲ +":cq.d<0?"▼ −":"— ")+Math.abs(cq.p).toFixed(2)+"%</div>"}
+    if(ok&&d){var dd=(1-vv/d.p)*100;dc='<b style="color:'+(dd<0?"var(--bad)":"var(--ok)")+'">'+(dd<0?"+"+f(-dd,2):"−"+f(dd,2))+"%</b>"}
+    if(nv){var g=nv.prem;pm='<span style="color:'+sg(g)+'">'+(g>0?"+":g<0?"−":"")+Math.abs(g).toFixed(2)+"%</span>"}
+    if(L&&id!=="idx")lc=L.n?L.rate.toFixed(2)+"%":"無成交";
+    var st=id==="idx"?' style="background:color-mix(in srgb,var(--gold) 22%,transparent);font-weight:700;border-top:2px solid var(--gold)"':"";
+    h+="<tr"+st+"><td>"+name+"</td><td>"+px+"</td><td>"+dc+"</td><td>"+pm+"</td><td>"+lc+"</td></tr>"});
+  document.getElementById("sm").innerHTML=h}
 document.addEventListener("input",summary);
 summary();
 setInterval(function(){var c=document.getElementById("auto");if(c&&c.checked)refreshAll(true)},30000);

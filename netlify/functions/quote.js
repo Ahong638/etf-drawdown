@@ -30,7 +30,7 @@ async function live(out) {
     let z = num(m.z), t = m.t;
     // 該秒沒有成交時 z 是 "-"，改用內層 trade 的最近一筆成交價
     if (!(z > 0) && m.trade && num(m.trade.z) > 0) { z = num(m.trade.z); t = m.trade.t || m.t; }
-    if (id && z > 0) out[id] = { price: z, live: true, time: t, date: fmt(m.d) };
+    if (id && z > 0) out[id] = { price: z, live: true, time: t, date: fmt(m.d), prev: num(m.y) > 0 ? num(m.y) : undefined };
   }
 }
 
@@ -100,13 +100,42 @@ async function lending(out) {
   else if (firstErr) throw firstErr;
 }
 
+
+// 近 3 個月收盤（FinMind 股價資料），暫存 6 小時；00662 於 2026/11/17 分割（1 拆 5），分割前價格換算成分割後
+let HIST = { t: 0, v: null };
+const median = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+async function history(out) {
+  if (HIST.v && Date.now() - HIST.t < 6 * 3600 * 1000) { out.hist = HIST.v; return; }
+  const start = ymd(new Date(Date.now() - 100 * 86400000));
+  const token = process.env.FINMIND_TOKEN;
+  const res = {};
+  let firstErr = null;
+  await Promise.all(["662", "670", "631", "675", "685"].map(async (id) => {
+    try {
+      const url = "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=" + ETFCODE[id] + "&start_date=" + start + (token ? "&token=" + token : "");
+      const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      const j = await r.json();
+      if (!r.ok || j.status !== 200) throw new Error("FinMind " + (j.status || r.status) + " " + String(j.msg || "").slice(0, 80));
+      let pts = (j.data || []).filter((x) => num(x.close) > 0).map((x) => [x.date, num(x.close)]);
+      if (id === "662") {
+        const pre = pts.filter((p) => p[0] < "2026-11-17").map((p) => p[1]), post = pts.filter((p) => p[0] >= "2026-11-17").map((p) => p[1]);
+        if (pre.length && post.length && median(pre) / median(post) > 3) pts = pts.map((p) => [p[0], p[0] < "2026-11-17" ? Math.round((p[1] / 5) * 100) / 100 : p[1]]);
+      }
+      pts = pts.slice(-66);
+      if (pts.length >= 5) res[id] = pts;
+    } catch (e) { if (!firstErr) firstErr = e; }
+  }));
+  if (Object.keys(res).length) { out.hist = res; HIST = { t: Date.now(), v: res }; }
+  else if (firstErr) throw firstErr;
+}
+
 async function closing(out) {
   try {
     const rows = await getOpen("/exchangeReport/STOCK_DAY_ALL");
     for (const x of rows) {
       const id = MIS[String(x.Code).trim().toUpperCase()];
       const p = num(x.ClosingPrice);
-      if (id && id !== "idx" && p > 0 && !out[id]) out[id] = { price: p, live: false, date: fmt(x.Date) };
+      if (id && id !== "idx" && p > 0 && !out[id]) { const ch = num(x.Change); out[id] = { price: p, live: false, date: fmt(x.Date), prev: isFinite(ch) ? Math.round((p - ch) * 100) / 100 : undefined }; }
     }
   } catch (e) {}
   if (!out.idx) {
@@ -126,13 +155,14 @@ exports.handler = async (event) => {
   let liveError = null;
   try { await live(out); } catch (e) { liveError = String((e && e.message) || e); }
   if (IDS.some((id) => !out[id])) await closing(out);
-  let navError = null, lendError = null;
+  let navError = null, lendError = null, histError = null;
   await Promise.all([
     nav(out).catch((e) => { navError = String((e && e.message) || e); }),
-    lending(out).catch((e) => { lendError = String((e && e.message) || e); })
+    lending(out).catch((e) => { lendError = String((e && e.message) || e); }),
+    history(out).catch((e) => { histError = String((e && e.message) || e); })
   ]);
   const navMissing = out._navMissing; delete out._navMissing;
-  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, lendError, navMissing, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
+  if (event && event.queryStringParameters && event.queryStringParameters.debug) out._debug = { liveError, navError, lendError, histError, navMissing, liveCount: IDS.filter((id) => out[id] && out[id].live).length };
   if (!IDS.some((id) => out[id])) return { statusCode: 502, body: JSON.stringify({ error: "fetch failed" }) };
   return { statusCode: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=20" }, body: JSON.stringify(out) };
 };
